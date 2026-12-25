@@ -1,0 +1,37 @@
+{
+  "name": "medovy-bespredel",
+  "version": "2.1.0",
+  "description": "Винни Пух: Медовый беспредел — постсоветский top-down шутер",
+  "main": "main.cjs",
+  "author": "Independent game project",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis",
+    "dist:dir": "electron-builder --win dir",
+    "build:win": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "ru.honey.mayhem",
+    "productName": "Винни Пух — Медовый беспредел",
+    "asar": true,
+    "files": ["index.html", "main.cjs", "package.json"],
+    "directories": {"output": "dist"},
+    "artifactName": "Medovy-Bespredel-Setup-${version}.${ext}",
+    "win": {"target": [{"target": "nsis", "arch": ["x64"]}]},
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Медовый беспредел",
+      "runAfterFinish": true
+    },
+    "electronVersion": "45.8.2"
+  }
+}
