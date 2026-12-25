@@ -1,4 +1,5 @@
 name: Build Windows installer
+# Rebuild after disabling implicit GitHub publishing
 
 on:
   workflow_dispatch:
