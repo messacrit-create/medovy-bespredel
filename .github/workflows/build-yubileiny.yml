@@ -1,0 +1,74 @@
+name: Build Yubileiny Windows installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'yubileiny/**'
+      - '.github/workflows/build-yubileiny.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Godot 4.4.1
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_win64_console.exe.zip" -OutFile godot.zip
+          Expand-Archive godot.zip -DestinationPath godot
+          $godot = (Resolve-Path "godot/Godot_v4.4.1-stable_win64_console.exe").Path
+          "GODOT_EXE=$godot" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Install export templates
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz" -OutFile templates.tpz
+          Expand-Archive templates.tpz -DestinationPath templates
+          $dest = "$env:APPDATA/Godot/export_templates/4.4.1.stable"
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          Copy-Item "templates/templates/*" $dest -Recurse -Force
+      - name: Validate project
+        shell: pwsh
+        run: '& "$env:GODOT_EXE" --headless --path yubileiny --editor --quit'
+      - name: Export Windows game
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path build | Out-Null
+          & "$env:GODOT_EXE" --headless --path yubileiny --export-release "Windows Desktop" build/Yubileiny.exe
+          if (!(Test-Path "build/Yubileiny.exe")) { throw "Godot export did not create Yubileiny.exe" }
+      - name: Install Inno Setup
+        run: choco install innosetup -y
+      - name: Build installer
+        shell: pwsh
+        run: |
+          @'
+          [Setup]
+          AppId={{C7A0E311-BC6E-49D8-8A9B-9B9E0F5A7D21}
+          AppName=Юбилейный: Местный авторитет
+          AppVersion=0.1.0
+          AppPublisher=Independent Game Project
+          DefaultDirName={autopf}\Yubileiny
+          DefaultGroupName=Юбилейный
+          OutputDir=build
+          OutputBaseFilename=Yubileiny-Setup-0.1.0
+          Compression=lzma2
+          SolidCompression=yes
+          WizardStyle=modern
+          UninstallDisplayIcon={app}\Yubileiny.exe
+          [Files]
+          Source: "build\Yubileiny.exe"; DestDir: "{app}"; Flags: ignoreversion
+          [Icons]
+          Name: "{autoprograms}\Юбилейный: Местный авторитет"; Filename: "{app}\Yubileiny.exe"
+          Name: "{autodesktop}\Юбилейный"; Filename: "{app}\Yubileiny.exe"
+          [Run]
+          Filename: "{app}\Yubileiny.exe"; Description: "Запустить игру"; Flags: postinstall nowait skipifsilent
+          '@ | Set-Content -Encoding UTF8 installer.iss
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Yubileiny-Windows-Installer
+          path: build/Yubileiny-Setup-0.1.0.exe
+          if-no-files-found: error
+          retention-days: 30
