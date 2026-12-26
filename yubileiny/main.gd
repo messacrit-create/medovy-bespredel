@@ -63,7 +63,7 @@ func _build_world() -> void:
 
 func _building(pos: Vector3) -> void:
     var h := randf_range(7.0, 12.0)
-    var c := [Color(0.62,0.58,0.48), Color(0.48,0.55,0.55), Color(0.67,0.56,0.43), Color(0.53,0.49,0.43)].pick_random()
+    var c: Color = [Color(0.62,0.58,0.48), Color(0.48,0.55,0.55), Color(0.67,0.56,0.43), Color(0.53,0.49,0.43)].pick_random()
     _box(pos + Vector3(0,h/2,0), Vector3(12,h,9), c, self)
     _box(pos + Vector3(0,h+0.15,0), Vector3(12.4,0.3,9.4), Color(0.25,0.24,0.22), self)
     for floor_i in range(1, int(h/2)):
