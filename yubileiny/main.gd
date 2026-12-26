@@ -15,6 +15,7 @@ var message: Label
 var shoot_cooldown := 0.0
 
 func _ready() -> void:
+    _setup_input()
     randomize()
     _build_world()
     _build_player()
@@ -304,3 +305,22 @@ func _unhandled_input(event: InputEvent) -> void:
             _start_mission()
         elif event.keycode == KEY_SPACE:
             _fire()
+
+func _setup_input() -> void:
+    var binds := {
+        "move_forward": [KEY_W, KEY_UP],
+        "move_back": [KEY_S, KEY_DOWN],
+        "move_left": [KEY_A, KEY_LEFT],
+        "move_right": [KEY_D, KEY_RIGHT],
+        "interact": [KEY_E],
+        "mission": [KEY_F],
+        "fire": [KEY_SPACE],
+        "escape_car": [KEY_ESCAPE]
+    }
+    for action in binds:
+        if not InputMap.has_action(action):
+            InputMap.add_action(action)
+        for key in binds[action]:
+            var ev := InputEventKey.new()
+            ev.physical_keycode = key
+            InputMap.action_add_event(action, ev)
